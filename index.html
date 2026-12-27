@@ -90,6 +90,7 @@
       <button class="save-btn" id="saveBtn" onclick="saveRecipe()"></button>
       <button class="share-btn" id="copyBtn" onclick="copyMyRecipes()"></button>
       <button class="share-btn" id="exportBtn" onclick="exportMyRecipes()"></button>
+      <button class="share-btn" id="mailBtn" onclick="mailMyRecipes()"></button>
     </div>
     <p class="msg" id="formMsg"></p>
     <p class="msg" id="shareHint" style="color:#78716c"></p>
@@ -122,9 +123,9 @@ var RECIPES = [
 ];
 var T = {
   fr: { subtitle: "Le livre de recettes de la famille \u2013 toujours avec vous", search: "Chercher une recette, un ingr\u00e9dient\u2026", by: "par", cats: { "Tous": "Toutes", "Entr\u00e9e": "Entr\u00e9es", "Plat": "Plats", "Dessert": "Desserts" }, handNote: "Photo de la fiche originale : \u00e0 joindre \u00e0 la recette \u270d\ufe0f", langBtn: "\ud83c\uddeb\ud83c\uddf7 FR \u2192 \ud83c\udde9\ud83c\uddea DE", none: "Le livre attend ses premi\u00e8res recettes \ud83d\udcd6",
-    addBtn: "\uff0b Nouvelle recette", formTitleNew: "Nouvelle recette", formTitleEdit: "Modifier la recette", lTitle: "Titre", lAuthor: "De qui ? (auteur)", lCat: "Cat\u00e9gorie", lTime: "Temps de pr\u00e9paration", lIng: "Ingr\u00e9dients (un par ligne)", lSteps: "Pr\u00e9paration (\u00e9tapes)", lPhoto: "Photo de la fiche originale (optionnel)", save: "Enregistrer", copy: "Copier pour partager", export: "Exporter", saved: "Recette enregistr\u00e9e !", savedEdit: "Modification enregistr\u00e9e !", copied: "R\u00e9sum\u00e9 copi\u00e9 ! Colle-le dans WhatsApp ou un mail pour Isabelle.", noExport: "Aucune nouvelle recette \u00e0 exporter pour l'instant.", needTitle: "Merci d'indiquer un titre.", shareHint: "Astuce : les changements sont visibles tout de suite sur cet appareil. Pour les rendre visibles pour toute la famille, envoie le r\u00e9sum\u00e9 ou le fichier export\u00e9 \u00e0 Isabelle, qui les ajoutera pour tous.", myRecipes: "Nouveau", editLocal: "Modifi\u00e9 sur cet appareil", photo: "Fiche originale", editBtn: "\u270f\ufe0f Modifier cette recette" },
+    addBtn: "\uff0b Nouvelle recette", formTitleNew: "Nouvelle recette", formTitleEdit: "Modifier la recette", lTitle: "Titre", lAuthor: "De qui ? (auteur)", lCat: "Cat\u00e9gorie", lTime: "Temps de pr\u00e9paration", lIng: "Ingr\u00e9dients (un par ligne)", lSteps: "Pr\u00e9paration (\u00e9tapes)", lPhoto: "Photo de la fiche originale (optionnel)", save: "Enregistrer", copy: "Copier pour partager", export: "Exporter", mail: "\ud83d\udce7 Envoyer \u00e0 Isabelle", mailEmpty: "Aucune nouvelle recette \u00e0 envoyer pour l'instant.", mailOpen: "L'e-mail s'ouvre dans ton programme de messagerie \u2013 clique simplement sur \u00ab Envoyer \u00bb.", saved: "Recette enregistr\u00e9e !", savedEdit: "Modification enregistr\u00e9e !", copied: "R\u00e9sum\u00e9 copi\u00e9 ! Colle-le dans WhatsApp ou un mail pour Isabelle.", noExport: "Aucune nouvelle recette \u00e0 exporter pour l'instant.", needTitle: "Merci d'indiquer un titre.", shareHint: "Astuce : les changements sont visibles tout de suite sur cet appareil. Pour les rendre visibles pour toute la famille, envoie le r\u00e9sum\u00e9 ou le fichier export\u00e9 \u00e0 Isabelle, qui les ajoutera pour tous.", myRecipes: "Nouveau", editLocal: "Modifi\u00e9 sur cet appareil", photo: "Fiche originale", editBtn: "\u270f\ufe0f Modifier cette recette" },
   de: { subtitle: "Das Familien-Rezeptbuch \u2013 immer dabei", search: "Rezept oder Zutat suchen\u2026", by: "von", cats: { "Tous": "Alle", "Entr\u00e9e": "Vorspeisen", "Plat": "Hauptgerichte", "Dessert": "Nachtisch" }, handNote: "Foto der Original-Karteikarte: am Rezept anzuh\u00e4ngen \u270d\ufe0f", langBtn: "\ud83c\udde9\ud83c\uddea DE \u2192 \ud83c\uddeb\ud83c\uddf7 FR", none: "Das Buch wartet auf seine ersten Rezepte \ud83d\udcd6",
-    addBtn: "\uff0b Neues Rezept", formTitleNew: "Neues Rezept", formTitleEdit: "Rezept bearbeiten", lTitle: "Titel", lAuthor: "Von wem? (Autor)", lCat: "Kategorie", lTime: "Zubereitungszeit", lIng: "Zutaten (eine pro Zeile)", lSteps: "Zubereitung (Schritte)", lPhoto: "Foto der Original-Karteikarte (optional)", save: "Speichern", copy: "Zum Teilen kopieren", export: "Exportieren", saved: "Rezept gespeichert!", savedEdit: "\u00c4nderung gespeichert!", copied: "Zusammenfassung kopiert! Einfach per WhatsApp oder E-Mail an Isabelle einf\u00fcgen.", noExport: "Derzeit gibt es keine neuen Rezepte zum Exportieren.", needTitle: "Bitte einen Titel angeben.", shareHint: "Tipp: Die \u00c4nderungen sind auf diesem Ger\u00e4t sofort sichtbar. Damit die ganze Familie sie sieht, schicke die Zusammenfassung oder die exportierte Datei an Isabelle, sie f\u00fcgt sie f\u00fcr alle hinzu.", myRecipes: "Neu", editLocal: "Auf diesem Ger\u00e4t ge\u00e4ndert", photo: "Original-Karteikarte", editBtn: "\u270f\ufe0f Dieses Rezept bearbeiten" }
+    addBtn: "\uff0b Neues Rezept", formTitleNew: "Neues Rezept", formTitleEdit: "Rezept bearbeiten", lTitle: "Titel", lAuthor: "Von wem? (Autor)", lCat: "Kategorie", lTime: "Zubereitungszeit", lIng: "Zutaten (eine pro Zeile)", lSteps: "Zubereitung (Schritte)", lPhoto: "Foto der Original-Karteikarte (optional)", save: "Speichern", copy: "Zum Teilen kopieren", export: "Exportieren", mail: "\ud83d\udce7 An Isabelle senden", mailEmpty: "Derzeit gibt es keine neuen Rezepte zum Senden.", mailOpen: "Die E-Mail \u00f6ffnet sich in deinem E-Mail-Programm \u2013 einfach auf \u201eSenden\u201c klicken.", saved: "Rezept gespeichert!", savedEdit: "\u00c4nderung gespeichert!", copied: "Zusammenfassung kopiert! Einfach per WhatsApp oder E-Mail an Isabelle einf\u00fcgen.", noExport: "Derzeit gibt es keine neuen Rezepte zum Exportieren.", needTitle: "Bitte einen Titel angeben.", shareHint: "Tipp: Die \u00c4nderungen sind auf diesem Ger\u00e4t sofort sichtbar. Damit die ganze Familie sie sieht, schicke die Zusammenfassung oder die exportierte Datei an Isabelle, sie f\u00fcgt sie f\u00fcr alle hinzu.", myRecipes: "Neu", editLocal: "Auf diesem Ger\u00e4t ge\u00e4ndert", photo: "Original-Karteikarte", editBtn: "\u270f\ufe0f Dieses Rezept bearbeiten" }
 };
 var lang = "fr", cat = "Tous", selected = null, editingId = null;
 var MYRECIPES = [];
@@ -202,6 +203,15 @@ function copyMyRecipes() {
   if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(function(){ msg.textContent = t.copied; }); }
   else { msg.textContent = t.copied; }
 }
+function mailMyRecipes() {
+  var t = T[lang], msg = document.getElementById("formMsg");
+  if (!MYRECIPES.length) { msg.textContent = t.mailEmpty; return; }
+  var subject = "Nouvelles recettes pour le livre / Neue Rezepte f\u00fcr das Buch";
+  var body = myText();
+  var url = "mailto:isabelle.cheri@o2online.de?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  window.location.href = url;
+  msg.textContent = t.mailOpen;
+}
 function exportMyRecipes() {
   var t = T[lang], msg = document.getElementById("formMsg");
   if (!MYRECIPES.length) { msg.textContent = t.noExport; return; }
@@ -227,6 +237,7 @@ function render() {
   document.getElementById("saveBtn").textContent = t.save;
   document.getElementById("copyBtn").textContent = t.copy;
   document.getElementById("exportBtn").textContent = t.export;
+  document.getElementById("mailBtn").textContent = t.mail;
   document.getElementById("shareHint").textContent = t.shareHint;
   if (editingId === null) document.getElementById("formTitle").textContent = "\uff0b " + t.formTitleNew;
   var cats = ["Tous", "Entr\u00e9e", "Plat", "Dessert"];

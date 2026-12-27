@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notre Livre de Recettes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, 'Times New Roman', serif; background: #faf8f4; color: #3a322c; }
+  .wrap { max-width: 800px; margin: 0 auto; padding: 0 16px 60px; }
+  header { background: linear-gradient(135deg, #b45309, #ea580c); color: #fff; padding: 36px 16px; text-align: center; }
+  header h1 { font-size: 1.9rem; }
+  header p { color: #fef3c7; font-size: .95rem; margin-top: 6px; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0 10px; }
+  input[type=text], input[type=file] { padding: 10px 14px; border: 1px solid #d6d3d1; border-radius: 10px; font-size: 1rem; font-family: inherit; background: #fff; }
+  #search { flex: 1; min-width: 200px; }
+  .add-btn { background: #b45309; color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: bold; font-size: .9rem; }
+  button { cursor: pointer; font-family: inherit; }
+  .lang-btn { background: rgba(255,255,255,.2); color: #fff; border: 1px solid rgba(255,255,255,.4); padding: 6px 14px; border-radius: 999px; font-weight: bold; font-size: .85rem; margin-top: 10px; }
+  .cats { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .cat { padding: 6px 14px; border-radius: 999px; font-size: .8rem; font-weight: bold; background: #fff; border: 1px solid #d6d3d1; color: #57534e; }
+  .cat.active { background: #292524; color: #fff; border-color: #292524; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .card { background: #fff; border: 1px solid #e7e5e4; border-radius: 14px; padding: 16px; display: flex; gap: 14px; text-align: left; transition: box-shadow .15s, border-color .15s; width: 100%; }
+  .card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); border-color: #fbbf24; }
+  .card .emoji { font-size: 2.2rem; }
+  .badge { font-size: .65rem; text-transform: uppercase; letter-spacing: .05em; background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 999px; font-weight: bold; }
+  .card h3 { font-size: 1.05rem; margin: 6px 0 2px; }
+  .meta { font-size: .78rem; color: #78716c; }
+  .newflag { font-size: .65rem; background: #ecfccb; color: #3f6212; padding: 2px 8px; border-radius: 999px; font-weight: bold; margin-left: 6px; }
+  .detail { background: #fff; border: 1px solid #e7e5e4; border-radius: 16px; overflow: hidden; margin-top: 20px; }
+  .detail-head { background: linear-gradient(135deg, #fef3c7, #ffedd5); padding: 28px; display: flex; justify-content: space-between; align-items: center; }
+  .detail-head h2 { font-size: 1.5rem; margin-top: 4px; }
+  .detail-body { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 24px; }
+  @media (max-width: 600px) { .detail-body { grid-template-columns: 1fr; } }
+  .detail-body h4 { margin-bottom: 10px; color: #b45309; }
+  .detail-body li { margin: 6px 0 6px 18px; font-size: .95rem; }
+  .note { margin: 0 24px 24px; padding: 12px; background: #faf8f4; border: 1px dashed #d6d3d1; border-radius: 10px; font-size: .8rem; color: #78716c; }
+  .detail-photo { margin: 0 24px 24px; }
+  .detail-photo img { max-width: 100%; border-radius: 12px; border: 1px solid #e7e5e4; }
+  .edit-row { margin: 0 24px 24px; }
+  .edit-btn { background: #fff; color: #b45309; border: 1px solid #d6d3d1; padding: 8px 16px; border-radius: 10px; font-weight: bold; font-size: .85rem; }
+  .hero { width: 100%; height: 280px; object-fit: cover; border-radius: 16px; margin-top: 20px; border: 1px solid #e7e5e4; display: block; }
+  @media (max-width: 600px) { .hero { height: 180px; } }
+  .empty { text-align: center; color: #a8a29e; padding: 40px; }
+  .form { background: #fff; border: 1px solid #e7e5e4; border-radius: 16px; padding: 20px; margin: 10px 0 20px; }
+  .form h3 { color: #b45309; margin-bottom: 12px; }
+  .form label { display: block; font-size: .8rem; font-weight: bold; color: #78716c; margin: 10px 0 4px; }
+  .form input[type=text], .form textarea, .form select { width: 100%; padding: 8px 10px; border: 1px solid #d6d3d1; border-radius: 8px; font-size: .95rem; font-family: inherit; background: #fff; }
+  .form textarea { min-height: 70px; }
+  .form .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .form .row > div { flex: 1; min-width: 140px; }
+  .form .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .save-btn { background: #b45309; color: #fff; border: none; padding: 8px 16px; border-radius: 10px; font-weight: bold; }
+  .share-btn { background: #fff; color: #b45309; border: 1px solid #d6d3d1; padding: 8px 16px; border-radius: 10px; font-weight: bold; }
+  .msg { font-size: .8rem; color: #3f6212; margin-top: 10px; }
+  footer { text-align: center; color: #a8a29e; font-size: .8rem; padding: 30px 0 60px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>&#128214; Notre Livre de Recettes</h1>
+  <p id="subtitle"></p>
+  <button class="lang-btn" id="langBtn" onclick="toggleLang()"></button>
+</header>
+<div class="wrap">
+  <img class="hero" src="titelbild.png" alt="Notre maison de vacances &ndash; chemin&eacute;e et sapin de No&euml;l">
+  <div class="controls">
+    <input type="text" id="search" oninput="render()" placeholder="">
+    <button class="add-btn" id="addBtn" onclick="startAdd()"></button>
+  </div>
+  <div class="form" id="form" style="display:none">
+    <h3 id="formTitle"></h3>
+    <label id="lTitle"></label>
+    <input type="text" id="fTitle">
+    <div class="row">
+      <div><label id="lAuthor"></label><input type="text" id="fAuthor"></div>
+      <div><label id="lCat"></label>
+        <select id="fCat"><option value="Entr&#233;e">Entr&#233;e / Vorspeise</option><option value="Plat" selected>Plat / Hauptgericht</option><option value="Dessert">Dessert / Nachtisch</option></select>
+      </div>
+      <div><label id="lTime"></label><input type="text" id="fTime"></div>
+    </div>
+    <label id="lIng"></label>
+    <textarea id="fIng"></textarea>
+    <label id="lSteps"></label>
+    <textarea id="fSteps"></textarea>
+    <label id="lPhoto"></label>
+    <input type="file" id="fPhoto" accept="image/*">
+    <div class="actions">
+      <button class="save-btn" id="saveBtn" onclick="saveRecipe()"></button>
+      <button class="share-btn" id="copyBtn" onclick="copyMyRecipes()"></button>
+      <button class="share-btn" id="exportBtn" onclick="exportMyRecipes()"></button>
+      <button class="share-btn" id="mailBtn" onclick="mailMyRecipes()"></button>
+    </div>
+    <p class="msg" id="formMsg"></p>
+    <p class="msg" id="shareHint" style="color:#78716c"></p>
+  </div>
+  <div class="cats" id="cats"></div>
+  <div id="list" class="grid"></div>
+  <div id="detail"></div>
+</div>
+<footer>Notre Livre de Recettes &ndash; la famille Ch&eacute;ri</footer>
+<script>
+var RECIPES = [
+  { id: 1, category: "Dessert", author: "Isabelle", time: "\u00e0 pr\u00e9parer la veille", emoji: "\ud83c\udf68",
+    titleFr: "Bombe au yaourt d'Isabelle", titleDe: "Isabelles Joghurt-Bombe",
+    ingredientsFr: ["500 g de yaourt nature (ou yaourt grec)","120 g de sucre","1 paquet de sucre vanill\u00e9","400 g de cr\u00e8me liquide","1 citron (zeste ou jus)","Fruits frais et fruits rouges congel\u00e9s"],
+    ingredientsDe: ["500 g Naturjoghurt (oder griechischer Joghurt)","120 g Zucker","1 P\u00e4ckchen Vanillezucker","400 g fl\u00fcssige Sahne","1 Zitrone (Abrieb oder Saft)","Frische Fr\u00fcchte und TK-Beerenmix"],
+    stepsFr: ["M\u00e9langer le yaourt, le sucre, le sucre vanill\u00e9 et le citron.","Battre la cr\u00e8me liquide en chantilly.","Incorporer d\u00e9licatement la chantilly \u00e0 la pr\u00e9paration au yaourt.","Tapisser un plat de film \u00e9tirable et y verser la pr\u00e9paration.","Mettre au cong\u00e9lateur toute la nuit (24 h avant !).","Attention : la pr\u00e9paration rend du liquide, l'enlever de temps en temps pour que la cr\u00e8me ne baigne pas dedans.","Le jour m\u00eame : d\u00e9mouler la bombe sur un plat et d\u00e9corer de fruits frais et de coulis de fruits rouges.","Voil\u00e0\u2026 Bon app\u00e9tit !"],
+    stepsDe: ["Joghurt, Zucker, Vanillezucker und Zitrone verr\u00fchren.","Die fl\u00fcssige Sahne steif schlagen.","Die Sahne vorsichtig unter die Joghurtmasse heben.","Eine Form mit Klarsichtfolie auslegen und die Masse einf\u00fcllen.\u00dcber Nacht ins Gefrierfach (am Vortag zubereiten!).","Achtung: Die Masse setzt Fl\u00fcssigkeit ab, diese von Zeit zu Zeit abgie\u00dfen, damit die Creme darin nicht badet.","Am selben Tag: die Bombe auf einen Teller st\u00fcrzen und mit frischen Fr\u00fcchten und Beeren-Coulis dekorieren.","Voil\u00e0\u2026 Guten Appetit!"] },
+  { id: 2, category: "Dessert", author: "Isabelle", time: "15 min", emoji: "\ud83e\udd43",
+    titleFr: "Liqueur d'\u0153ufs \u00e0 l'ancienne d'Isabelle", titleDe: "Isabelles Eierlik\u00f6r nach alter Art",
+    ingredientsFr: ["8 jaunes d'\u0153ufs (taille normale)","220 g de sucre glace","400 g de cr\u00e8me liquide","250 ml de rhum ou eau-de-vie (ou autre alcool fort)","1 gousse de vanille"],
+    ingredientsDe: ["8 Eigelb (normale Gr\u00f6\u00dfe)","220 g Puderzucker","400 g fl\u00fcssige Sahne","250 ml Rum oder Schnaps (oder anderer hochprozentiger Alkohol)","1 Vanilleschote"],
+    stepsFr: ["Battre les jaunes d'\u0153ufs avec le sucre glace jusqu'\u00e0 obtenir un m\u00e9lange mousseux et blanc.","Ajouter la cr\u00e8me liquide et le rhum, bien m\u00e9langer. Ajouter la vanille.","Fouetter le tout au bain-marie pendant 5 minutes au batteur \u00e9lectrique (attention : au-del\u00e0 de 5 minutes, l'\u0153uf pourrait commencer \u00e0 coaguler !).","Mettre en bouteille \u2013 mettre aussi la gousse de vanille dans la bouteille : en refroidissant, la pr\u00e9paration prendra encore plus le go\u00fbt de vanille.","Voil\u00e0\u2026 Sant\u00e9 !"],
+    stepsDe: ["Eigelb mit Puderzucker schlagen, bis die Masse schaumig und wei\u00df ist.","Fl\u00fcssige Sahne und Rum zugeben, gut verr\u00fchren. Vanille hinzuf\u00fcgen.","Das Ganze im Wasserbad 5 Minuten mit dem elektrischen Handr\u00fchrger\u00e4t schlagen (Achtung: nach mehr als 5 Minuten k\u00f6nnte das Ei zu stocken beginnen!).","In Flaschen abf\u00fcllen, die Vanilleschote mit in die Flasche geben: Beim Abk\u00fchlen nimmt die Masse den Vanillegeschmack noch st\u00e4rker an.","Voil\u00e0\u2026 \u00c0 votre sant\u00e9!"] },
+  { id: 3, category: "Plat", author: "Nanette", time: "pour 4 personnes", emoji: "\ud83d\udc1f",
+    titleFr: "Brandade de morue de Nanette", titleDe: "Nanettes Stockfisch-Brandade",
+    ingredientsFr: ["750 g de pommes de terre Agata","400 g de morue sous vide, soit en morceaux de 150 g","5 c. \u00e0 s. d'huile ??? (huile \u00e0 moutarde ou huile d'olive ? \u00e0 v\u00e9rifier)","2 \u0153ufs","25 g de beurre"],
+    ingredientsDe: ["750 g Kartoffeln (Agata)","400 g Stockfisch/Kabeljau vakuumiert, St\u00fccke \u00e0 150 g","5 EL \u00d6l ??? (Senf\u00f6l oder Oliven\u00f6l? zu pr\u00fcfen)","2 Eier","25 g Butter"],
+    stepsFr: ["Faire d\u00e9congeler la morue dans une passoire, la mettre dans une bassine, changer l'eau 2 \u00e0 3 fois.","La plonger dans une casserole d'eau froide, chauffer et la faire cuire 15 mn, en \u00e9vitant soigneusement l'\u00e9bullition.","Apr\u00e8s 15 mn, \u00e9goutter et laisser refroidir.","Pendant ce temps, faire cuire les pommes de terre \u00e0 l'eau et les r\u00e9duire en pur\u00e9e.","Dans une petite casserole, faire chauffer l'huile, y mettre l'ail hach\u00e9 ??? (l'ail ne figure pas sur la liste des ingr\u00e9dients).","Verser cette pur\u00e9e sur la morue, puis ajouter ??? (huile d'olive en morceaux ?), poivre."],
+    stepsDe: ["Den Fisch in einem Sieb auftauen, in eine Sch\u00fcssel legen, das Wasser 2-3 Mal wechseln.","In einen Topf mit kaltem Wasser legen, erhitzen und 15 Min. garen, sorgf\u00e4ltig vermeiden, dass es kocht.","Nach 15 Min. abgie\u00dfen und abk\u00fchlen lassen.","W\u00e4hrenddessen die Kartoffeln in Wasser kochen und zu P\u00fcree zerdr\u00fccken.","In einem kleinen Topf das \u00d6l erhitzen, den gehackten Knoblauch hineingeben ??? (Knoblauch steht nicht auf der Zutatenliste).","Dieses P\u00fcree \u00fcber den Fisch gie\u00dfen, dann ??? (Oliven\u00f6l in St\u00fccken?) zugeben, pfeffern."] }
+];
+var T = {
+  fr: { subtitle: "Le livre de recettes de la famille \u2013 toujours avec vous", search: "Chercher une recette, un ingr\u00e9dient\u2026", by: "par", cats: { "Tous": "Toutes", "Entr\u00e9e": "Entr\u00e9es", "Plat": "Plats", "Dessert": "Desserts" }, handNote: "Photo de la fiche originale : \u00e0 joindre \u00e0 la recette \u270d\ufe0f", langBtn: "\ud83c\uddeb\ud83c\uddf7 FR \u2192 \ud83c\udde9\ud83c\uddea DE", none: "Le livre attend ses premi\u00e8res recettes \ud83d\udcd6",
+    addBtn: "\uff0b Nouvelle recette", formTitleNew: "Nouvelle recette", formTitleEdit: "Modifier la recette", lTitle: "Titre", lAuthor: "De qui ? (auteur)", lCat: "Cat\u00e9gorie", lTime: "Temps de pr\u00e9paration", lIng: "Ingr\u00e9dients (un par ligne)", lSteps: "Pr\u00e9paration (\u00e9tapes)", lPhoto: "Photo de la fiche originale (optionnel)", save: "Enregistrer", copy: "Copier pour partager", export: "Exporter", mail: "\ud83d\udce7 Envoyer \u00e0 Isabelle", mailEmpty: "Aucune nouvelle recette \u00e0 envoyer pour l'instant.", mailOpen: "L'e-mail s'ouvre dans ton programme de messagerie \u2013 clique simplement sur \u00ab Envoyer \u00bb.", saved: "Recette enregistr\u00e9e !", savedEdit: "Modification enregistr\u00e9e !", copied: "R\u00e9sum\u00e9 copi\u00e9 ! Colle-le dans WhatsApp ou un mail pour Isabelle.", noExport: "Aucune nouvelle recette \u00e0 exporter pour l'instant.", needTitle: "Merci d'indiquer un titre.", shareHint: "Astuce : les changements sont visibles tout de suite sur cet appareil. Pour les rendre visibles pour toute la famille, envoie le r\u00e9sum\u00e9 ou le fichier export\u00e9 \u00e0 Isabelle, qui les ajoutera pour tous.", myRecipes: "Nouveau", editLocal: "Modifi\u00e9 sur cet appareil", photo: "Fiche originale", editBtn: "\u270f\ufe0f Modifier cette recette" },
+  de: { subtitle: "Das Familien-Rezeptbuch \u2013 immer dabei", search: "Rezept oder Zutat suchen\u2026", by: "von", cats: { "Tous": "Alle", "Entr\u00e9e": "Vorspeisen", "Plat": "Hauptgerichte", "Dessert": "Nachtisch" }, handNote: "Foto der Original-Karteikarte: am Rezept anzuh\u00e4ngen \u270d\ufe0f", langBtn: "\ud83c\udde9\ud83c\uddea DE \u2192 \ud83c\uddeb\ud83c\uddf7 FR", none: "Das Buch wartet auf seine ersten Rezepte \ud83d\udcd6",
+    addBtn: "\uff0b Neues Rezept", formTitleNew: "Neues Rezept", formTitleEdit: "Rezept bearbeiten", lTitle: "Titel", lAuthor: "Von wem? (Autor)", lCat: "Kategorie", lTime: "Zubereitungszeit", lIng: "Zutaten (eine pro Zeile)", lSteps: "Zubereitung (Schritte)", lPhoto: "Foto der Original-Karteikarte (optional)", save: "Speichern", copy: "Zum Teilen kopieren", export: "Exportieren", mail: "\ud83d\udce7 An Isabelle senden", mailEmpty: "Derzeit gibt es keine neuen Rezepte zum Senden.", mailOpen: "Die E-Mail \u00f6ffnet sich in deinem E-Mail-Programm \u2013 einfach auf \u201eSenden\u201c klicken.", saved: "Rezept gespeichert!", savedEdit: "\u00c4nderung gespeichert!", copied: "Zusammenfassung kopiert! Einfach per WhatsApp oder E-Mail an Isabelle einf\u00fcgen.", noExport: "Derzeit gibt es keine neuen Rezepte zum Exportieren.", needTitle: "Bitte einen Titel angeben.", shareHint: "Tipp: Die \u00c4nderungen sind auf diesem Ger\u00e4t sofort sichtbar. Damit die ganze Familie sie sieht, schicke die Zusammenfassung oder die exportierte Datei an Isabelle, sie f\u00fcgt sie f\u00fcr alle hinzu.", myRecipes: "Neu", editLocal: "Auf diesem Ger\u00e4t ge\u00e4ndert", photo: "Original-Karteikarte", editBtn: "\u270f\ufe0f Dieses Rezept bearbeiten" }
+};
+var lang = "fr", cat = "Tous", selected = null, editingId = null;
+var MYRECIPES = [];
+try { MYRECIPES = JSON.parse(localStorage.getItem("myrecipes") || "[]"); } catch(e) { MYRECIPES = []; }
+function saveLocal() { try { localStorage.setItem("myrecipes", JSON.stringify(MYRECIPES)); } catch(e) {} }
+function toggleLang() { lang = lang === "fr" ? "de" : "fr"; selected = null; render(); }
+function pick(r, f, d) { return lang === "fr" ? r[f] : r[d]; }
+function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function allRecipes() {
+  var overrides = MYRECIPES.filter(function(m){ return m.editOf !== undefined; });
+  return RECIPES.filter(function(r){ return !overrides.some(function(o){ return o.editOf === r.id; }); }).concat(MYRECIPES);
+}
+function showForm(show) { document.getElementById("form").style.display = show ? "block" : "none"; document.getElementById("formMsg").textContent = ""; }
+function startAdd() { editingId = null; document.getElementById("formTitle").textContent = "\uff0b " + T[lang].formTitleNew; ["fTitle","fAuthor","fTime","fIng","fSteps"].forEach(function(id){ document.getElementById(id).value = ""; }); document.getElementById("fPhoto").value = ""; showForm(true); document.getElementById("form").scrollIntoView({ behavior: "smooth" }); }
+function startEdit(id) {
+  var r = allRecipes().find(function(x){ return x.id === id; });
+  if (!r) return;
+  editingId = id;
+  document.getElementById("formTitle").textContent = T[lang].formTitleEdit;
+  document.getElementById("fTitle").value = pick(r, "titleFr", "titleDe");
+  document.getElementById("fAuthor").value = r.author || "";
+  document.getElementById("fCat").value = r.category;
+  document.getElementById("fTime").value = r.time || "";
+  document.getElementById("fIng").value = pick(r, "ingredientsFr", "ingredientsDe").join("\n");
+  document.getElementById("fSteps").value = pick(r, "stepsFr", "stepsDe").join("\n");
+  document.getElementById("fPhoto").value = "";
+  showForm(true);
+  document.getElementById("form").scrollIntoView({ behavior: "smooth" });
+}
+function lines(v) { return v.split("\n").map(function(x){ return x.trim(); }).filter(function(x){ return x.length > 0; }); }
+function saveRecipe() {
+  var t = T[lang], msg = document.getElementById("formMsg");
+  var title = document.getElementById("fTitle").value.trim();
+  if (!title) { msg.textContent = t.needTitle; return; }
+  var file = document.getElementById("fPhoto").files[0];
+  var doSave = function(photo) {
+    var r = { category: document.getElementById("fCat").value,
+      author: document.getElementById("fAuthor").value.trim() || "?",
+      time: document.getElementById("fTime").value.trim() || " - ", emoji: "\ud83d\udcf7", mine: true,
+      titleFr: title, titleDe: title,
+      ingredientsFr: lines(document.getElementById("fIng").value), ingredientsDe: lines(document.getElementById("fIng").value),
+      stepsFr: lines(document.getElementById("fSteps").value), stepsDe: lines(document.getElementById("fSteps").value), photo: photo };
+    if (editingId !== null) {
+      var idx = MYRECIPES.findIndex(function(m){ return m.id === editingId; });
+      r.editOf = editingId; r.id = editingId;
+      if (idx !== -1) { r.photo = r.photo || MYRECIPES[idx].photo; MYRECIPES[idx] = r; }
+      else { var orig = RECIPES.find(function(x){ return x.id === editingId; }); r.emoji = orig ? orig.emoji : r.emoji; MYRECIPES.push(r); }
+      saveLocal(); selected = null; showForm(false); render(); window.scrollTo(0, 0);
+    } else {
+      r.id = 1000 + MYRECIPES.length + 1;
+      MYRECIPES.push(r); saveLocal();
+      msg.textContent = t.saved;
+      ["fTitle","fAuthor","fTime","fIng","fSteps"].forEach(function(id){ document.getElementById(id).value = ""; });
+      document.getElementById("fPhoto").value = "";
+      render();
+    }
+  };
+  if (file) { var reader = new FileReader(); reader.onload = function(e){ doSave(e.target.result); }; reader.readAsDataURL(file); }
+  else { doSave(null); }
+}
+function myText() {
+  var out = [];
+  MYRECIPES.forEach(function(r) {
+    out.push("=== " + r.titleFr + " (" + r.category + ", " + r.author + ", " + r.time + ") ===");
+    out.push("Zutaten :"); r.ingredientsFr.forEach(function(i){ out.push("- " + i); });
+    out.push("Zubereitung :"); r.stepsFr.forEach(function(s,i){ out.push((i+1) + ". " + s); });
+    out.push("");
+  });
+  return out.join("\n");
+}
+function copyMyRecipes() {
+  var t = T[lang], msg = document.getElementById("formMsg");
+  if (!MYRECIPES.length) { msg.textContent = t.noExport; return; }
+  var txt = myText();
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(function(){ msg.textContent = t.copied; }); }
+  else { msg.textContent = t.copied; }
+}
+function mailMyRecipes() {
+  var t = T[lang], msg = document.getElementById("formMsg");
+  if (!MYRECIPES.length) { msg.textContent = t.mailEmpty; return; }
+  var subject = "Nouvelles recettes pour le livre / Neue Rezepte f\u00fcr das Buch";
+  var body = myText();
+  var url = "mailto:isabelle.cheri@o2online.de?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  window.location.href = url;
+  msg.textContent = t.mailOpen;
+}
+function exportMyRecipes() {
+  var t = T[lang], msg = document.getElementById("formMsg");
+  if (!MYRECIPES.length) { msg.textContent = t.noExport; return; }
+  var blob = new Blob([JSON.stringify(MYRECIPES, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "nouvelles-recettes.json";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+function render() {
+  var t = T[lang];
+  document.getElementById("subtitle").textContent = t.subtitle;
+  document.getElementById("langBtn").textContent = t.langBtn;
+  document.getElementById("search").placeholder = t.search;
+  document.getElementById("addBtn").textContent = t.addBtn;
+  document.getElementById("lTitle").textContent = t.lTitle;
+  document.getElementById("lAuthor").textContent = t.lAuthor;
+  document.getElementById("lCat").textContent = t.lCat;
+  document.getElementById("lTime").textContent = t.lTime;
+  document.getElementById("lIng").textContent = t.lIng;
+  document.getElementById("lSteps").textContent = t.lSteps;
+  document.getElementById("lPhoto").textContent = t.lPhoto;
+  document.getElementById("saveBtn").textContent = t.save;
+  document.getElementById("copyBtn").textContent = t.copy;
+  document.getElementById("exportBtn").textContent = t.export;
+  document.getElementById("mailBtn").textContent = t.mail;
+  document.getElementById("shareHint").textContent = t.shareHint;
+  if (editingId === null) document.getElementById("formTitle").textContent = "\uff0b " + t.formTitleNew;
+  var cats = ["Tous", "Entr\u00e9e", "Plat", "Dessert"];
+  document.getElementById("cats").innerHTML = cats.map(function(c) {
+    return '<button class="cat' + (c === cat ? " active" : "") + '" onclick="setCat(\'' + c + '\')">' + t.cats[c] + "</button>";
+  }).join("");
+  var detail = document.getElementById("detail");
+  var all = allRecipes();
+  if (selected) {
+    var r = all.find(function(x){ return x.id === selected.id; }) || selected;
+    detail.innerHTML = '<div class="detail"><div class="detail-head"><div><span class="badge">' + t.cats[r.category] +
+      " \u00b7 " + r.category + '</span><h2>' + esc(pick(r, "titleFr", "titleDe")) + '</h2><p class="meta">' + t.by + " " + esc(r.author) +
+      " \u00b7 \u23f1 " + esc(r.time) + (r.mine ? " \u00b7 " + t.editLocal : "") + '</p></div><div style="font-size:3.5rem">' + r.emoji + '</div></div><div class="detail-body"><div><h4>' +
+      (lang === "fr" ? "Ingr\u00e9dients" : "Zutaten") + '</h4><ul>' + pick(r, "ingredientsFr", "ingredientsDe").map(function(i) { return "<li>" + esc(i) + "</li>"; }).join("") +
+      '</ul></div><div><h4>' + (lang === "fr" ? "Pr\u00e9paration" : "Zubereitung") + '</h4><ol>' +
+      pick(r, "stepsFr", "stepsDe").map(function(s) { return "<li>" + esc(s) + "</li>"; }).join("") + '</ol></div></div>' +
+      (r.photo ? '<div class="detail-photo"><h4>' + t.photo + '</h4><img src="' + r.photo + '" alt=""></div>' : '<div class="note">' + t.handNote + "</div>") +
+      '<div class="edit-row"><button class="edit-btn" onclick="startEdit(' + r.id + ')">' + t.editBtn + '</button> <button class="edit-btn" onclick="goBack()">' + t.back + "</button></div></div>";
+    document.getElementById("list").innerHTML = "";
+    return;
+  }
+  detail.innerHTML = "";
+  var q = document.getElementById("search").value.trim().toLowerCase();
+  var items = all.filter(function(r) {
+    var inCat = cat === "Tous" || r.category === cat;
+    var hay = (r.titleFr + " " + r.titleDe + " " + r.ingredientsFr.join(" ") + " " + r.ingredientsDe.join(" ")).toLowerCase();
+    return inCat && (!q || hay.indexOf(q) !== -1);
+  });
+  document.getElementById("list").innerHTML = items.length ? items.map(function(r) {
+    return '<button class="card" onclick="openRecipe(' + r.id + ')"><div class="emoji">' + r.emoji + '</div><div><span class="badge">' +
+      t.cats[r.category] + (r.mine ? '</span><span class="newflag">' + t.myRecipes : "</span>") + ' <span class="meta">\u23f1 ' + esc(r.time) + '</span><h3>' + esc(pick(r, "titleFr", "titleDe")) +
+      '</h3><p class="meta">' + t.by + " " + esc(r.author) + "</p></div></button>";
+  }).join("") : '<p class="empty">' + t.none + "</p>";
+}
+function setCat(c) { cat = c; render(); }
+function goBack() { selected = null; render(); }
+function openRecipe(id) { selected = allRecipes().find(function(r) { return r.id === id; }); render(); window.scrollTo(0, 0); }
+render();
+</script>
+</body>
+</html>
