@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notre Livre de Recettes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, 'Times New Roman', serif; background: #faf8f4; color: #3a322c; }
+  .wrap { max-width: 800px; margin: 0 auto; padding: 0 16px 60px; }
+  header { background: linear-gradient(135deg, #b45309, #ea580c); color: #fff; padding: 36px 16px; text-align: center; }
+  header h1 { font-size: 1.9rem; }
+  header p { color: #fef3c7; font-size: .95rem; margin-top: 6px; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0 10px; }
+  input[type=text] { flex: 1; min-width: 200px; padding: 10px 14px; border: 1px solid #d6d3d1; border-radius: 10px; font-size: 1rem; font-family: inherit; background: #fff; }
+  button { cursor: pointer; font-family: inherit; }
+  .lang-btn { background: rgba(255,255,255,.2); color: #fff; border: 1px solid rgba(255,255,255,.4); padding: 6px 14px; border-radius: 999px; font-weight: bold; font-size: .85rem; margin-top: 10px; }
+  .cats { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 20px; }
+  .cat { padding: 6px 14px; border-radius: 999px; font-size: .8rem; font-weight: bold; background: #fff; border: 1px solid #d6d3d1; color: #57534e; }
+  .cat.active { background: #292524; color: #fff; border-color: #292524; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .card { background: #fff; border: 1px solid #e7e5e4; border-radius: 14px; padding: 16px; display: flex; gap: 14px; text-align: left; transition: box-shadow .15s, border-color .15s; width: 100%; }
+  .card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); border-color: #fbbf24; }
+  .card .emoji { font-size: 2.2rem; }
+  .badge { font-size: .65rem; text-transform: uppercase; letter-spacing: .05em; background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 999px; font-weight: bold; }
+  .card h3 { font-size: 1.05rem; margin: 6px 0 2px; }
+  .meta { font-size: .78rem; color: #78716c; }
+  .detail { background: #fff; border: 1px solid #e7e5e4; border-radius: 16px; overflow: hidden; margin-top: 20px; }
+  .detail-head { background: linear-gradient(135deg, #fef3c7, #ffedd5); padding: 28px; display: flex; justify-content: space-between; align-items: center; }
+  .detail-head h2 { font-size: 1.5rem; margin-top: 4px; }
+  .detail-body { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 24px; }
+  @media (max-width: 600px) { .detail-body { grid-template-columns: 1fr; } }
+  .detail-body h4 { margin-bottom: 10px; color: #b45309; }
+  .detail-body li { margin: 6px 0 6px 18px; font-size: .95rem; }
+  .note { margin: 0 24px 24px; padding: 12px; background: #faf8f4; border: 1px dashed #d6d3d1; border-radius: 10px; font-size: .8rem; color: #78716c; }
+  .empty { text-align: center; color: #a8a29e; padding: 40px; }
+  footer { text-align: center; color: #a8a29e; font-size: .8rem; padding: 30px 0 60px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>&#128214; Notre Livre de Recettes</h1>
+  <p id="subtitle"></p>
+  <button class="lang-btn" id="langBtn" onclick="toggleLang()"></button>
+</header>
+<div class="wrap">
+  <div class="controls">
+    <input type="text" id="search" oninput="render()" placeholder="">
+  </div>
+  <div class="cats" id="cats"></div>
+  <div id="list" class="grid"></div>
+  <div id="detail"></div>
+</div>
+<footer>Notre Livre de Recettes &ndash; la famille Ch&eacute;ri</footer>
+<script>
+var RECIPES = [
+  { id: 1, category: "Plat", author: "Mamie Ch\u00e9ri", time: "1 h 15", emoji: "\ud83c\udf72",
+    titleFr: "B\u0153uf bourguignon de Mamie", titleDe: "Mamies Rindfleisch Burgunder Art",
+    ingredientsFr: ["800 g de b\u0153uf \u00e0 braiser","4 carottes","2 oignons","75 cl de vin rouge","200 g de lardons","Bouquet garni"],
+    ingredientsDe: ["800 g Schmiedfleisch","4 Karotten","2 Zwiebeln","750 ml Rotwein","200 g Speckw\u00fcrfel","Kr\u00e4uterstrau\u00df"],
+    stepsFr: ["Faire revenir les lardons et la viande.","Ajouter les l\u00e9gumes et le vin.","Mijoter 1 h \u00e0 feu doux.","Servir avec des tagliatelles."],
+    stepsDe: ["Speck und Fleisch anbraten.","Gem\u00fcse und Wein hinzuf\u00fcgen.","1 Stunde auf kleiner Flamme schmoren.","Mit Tagliatelle servieren."] },
+  { id: 2, category: "Dessert", author: "Tante Sylvie", time: "45 min", emoji: "\ud83e\uddc7",
+    titleFr: "Tarte aux pommes du Jura", titleDe: "Apfelkuchen aus dem Jura",
+    ingredientsFr: ["1 p\u00e2te bris\u00e9e","6 pommes","80 g de sucre","20 g de beurre","Cannelle"],
+    ingredientsDe: ["1 M\u00fcrbteig","6 \u00c4pfel","80 g Zucker","20 g Butter","Zimt"],
+    stepsFr: ["Pr\u00e9chauffer le four \u00e0 180 \u00b0C.","Disposer les pommes en rosace.","Saupoudrer de sucre et de cannelle.","Cuire 40 min."],
+    stepsDe: ["Ofen auf 180 \u00b0C vorheizen.","\u00c4pfel rosettenf\u00f6rmig legen.","Mit Zucker und Zimt bestreuen.","40 min backen."] },
+  { id: 3, category: "Entr\u00e9e", author: "Isabelle", time: "20 min", emoji: "\ud83e\udd57",
+    titleFr: "Salade de ch\u00e8vre chaud", titleDe: "Warmer Ziegenk\u00e4se-Salat",
+    ingredientsFr: ["4 toasts de ch\u00e8vre","Mesclun","2 c. \u00e0 s. de miel","Noix","Vinaigrette au miel"],
+    ingredientsDe: ["4 Ziegenk\u00e4se-Toasts","Blattsalatmix","2 EL Honig","Waln\u00fcsse","Honig-Vinaigrette"],
+    stepsFr: ["Griller le ch\u00e8vre sur les toasts.","Napper de miel et de noix.","Arroser de vinaigrette."],
+    stepsDe: ["Ziegenk\u00e4se auf Toasts \u00fcberbacken.","Mit Honig und N\u00fcssen betr\u00e4ufeln.","Vinaigrette dar\u00fcbergeben."] },
+  { id: 4, category: "Dessert", author: "Oncle Bernard", time: "10 min + repos", emoji: "\ud83c\udf6b",
+    titleFr: "Mousse au chocolat de Bernard", titleDe: "Bernards Schokoladenmousse",
+    ingredientsFr: ["200 g de chocolat noir","6 \u0153ufs","50 g de sucre","1 pinc\u00e9e de sel"],
+    ingredientsDe: ["200 g Zartbitterschokolade","6 Eier","50 g Zucker","1 Prise Salz"],
+    stepsFr: ["Faire fondre le chocolat.","Incorporer les jaunes.","Monter les blancs en neige et les plier.","R\u00e9server 4 h au frais."],
+    stepsDe: ["Schokolade schmelzen.","Eigelb unterr\u00fchren.","Eiwei\u00df steif schlagen und unterheben.","4 Stunden k\u00fchlen."] },
+  { id: 5, category: "Plat", author: "Cousin Paul", time: "35 min", emoji: "\ud83c\udf46",
+    titleFr: "Ratatouille d'\u00e9t\u00e9", titleDe: "Sommer-Ratatouille",
+    ingredientsFr: ["2 aubergines","3 courgettes","2 poivrons","4 tomates","Thym, huile d'olive"],
+    ingredientsDe: ["2 Auberginen","3 Zucchini","2 Paprika","4 Tomaten","Thymian, Oliven\u00f6l"],
+    stepsFr: ["Couper les l\u00e9gumes en d\u00e9s.","Faire revenir s\u00e9par\u00e9ment.","Mijoter ensemble 20 min avec le thym."],
+    stepsDe: ["Gem\u00fcse w\u00fcrfeln.","Getrennt anbraten.","20 min mit Thymian zusammen schmoren."] }
+];
+var T = {
+  fr: { subtitle: "Le livre de recettes de la famille \u2013 toujours avec vous", search: "Chercher une recette, un ingr\u00e9dient\u2026", by: "par", cats: { "Tous": "Toutes", "Entr\u00e9e": "Entr\u00e9es", "Plat": "Plats", "Dessert": "Desserts" }, handNote: "Photo de la fiche originale : \u00e0 joindre \u00e0 la recette \u270d\ufe0f", langBtn: "\ud83c\uddeb\ud83c\uddf7 FR \u2192 \ud83c\udde9\ud83c\uddea DE", back: "\u2190 Retour au livre", none: "Aucune recette trouv\u00e9e \ud83e\udd37" },
+  de: { subtitle: "Das Familien-Rezeptbuch \u2013 immer dabei", search: "Rezept oder Zutat suchen\u2026", by: "von", cats: { "Tous": "Alle", "Entr\u00e9e": "Vorspeisen", "Plat": "Hauptgerichte", "Dessert": "Nachtisch" }, handNote: "Foto der Original-Karteikarte: am Rezept anzuh\u00e4ngen \u270d\ufe0f", langBtn: "\ud83c\udde9\ud83c\uddea DE \u2192 \ud83c\uddeb\ud83c\uddf7 FR", back: "\u2190 Zur\u00fcck zum Buch", none: "Kein Rezept gefunden \ud83e\udd37" }
+};
+var lang = "fr", cat = "Tous", selected = null;
+function toggleLang() { lang = lang === "fr" ? "de" : "fr"; selected = null; render(); }
+function pick(r, f, d) { return lang === "fr" ? r[f] : r[d]; }
+function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function render() {
+  var t = T[lang];
+  document.getElementById("subtitle").textContent = t.subtitle;
+  document.getElementById("langBtn").textContent = t.langBtn;
+  document.getElementById("search").placeholder = t.search;
+  var cats = ["Tous", "Entr\u00e9e", "Plat", "Dessert"];
+  document.getElementById("cats").innerHTML = cats.map(function(c) {
+    return '<button class="cat' + (c === cat ? " active" : "") + '" onclick="setCat(\'' + c + '\')">' + t.cats[c] + "</button>";
+  }).join("");
+  var detail = document.getElementById("detail");
+  if (selected) {
+    var r = selected;
+    detail.innerHTML = '<div class="detail"><div class="detail-head"><div><span class="badge">' + t.cats[r.category] +
+      " \u00b7 " + r.category + '</span><h2>' + esc(pick(r, "titleFr", "titleDe")) + '</h2><p class="meta">' + t.by + " " + esc(r.author) +
+      " \u00b7 \u23f1 " + esc(r.time) + '</p></div><div style="font-size:3.5rem">' + r.emoji + '</div></div><div class="detail-body"><div><h4>' +
+      (lang === "fr" ? "Ingr\u00e9dients" : "Zutaten") + '</h4><ul>' + pick(r, "ingredientsFr", "ingredientsDe").map(function(i) { return "<li>" + esc(i) + "</li>"; }).join("") +
+      '</ul></div><div><h4>' + (lang === "fr" ? "Pr\u00e9paration" : "Zubereitung") + '</h4><ol>' +
+      pick(r, "stepsFr", "stepsDe").map(function(s) { return "<li>" + esc(s) + "</li>"; }).join("") + '</ol></div></div><div class="note">' + t.handNote + "</div></div>";
+    document.getElementById("list").innerHTML = "";
+    return;
+  }
+  detail.innerHTML = "";
+  var q = document.getElementById("search").value.trim().toLowerCase();
+  var items = RECIPES.filter(function(r) {
+    var inCat = cat === "Tous" || r.category === cat;
+    var hay = (r.titleFr + " " + r.titleDe + " " + r.ingredientsFr.join(" ") + " " + r.ingredientsDe.join(" ")).toLowerCase();
+    return inCat && (!q || hay.indexOf(q) !== -1);
+  });
+  document.getElementById("list").innerHTML = items.length ? items.map(function(r) {
+    return '<button class="card" onclick="openRecipe(' + r.id + ')"><div class="emoji">' + r.emoji + '</div><div><span class="badge">' +
+      t.cats[r.category] + '</span> <span class="meta">\u23f1 ' + esc(r.time) + '</span><h3>' + esc(pick(r, "titleFr", "titleDe")) +
+      '</h3><p class="meta">' + t.by + " " + esc(r.author) + "</p></div></button>";
+  }).join("") : '<p class="empty">' + t.none + "</p>";
+}
+function setCat(c) { cat = c; render(); }
+function openRecipe(id) { selected = RECIPES.find(function(r) { return r.id === id; }); render(); window.scrollTo(0, 0); }
+render();
+</script>
+</body>
+</html>
